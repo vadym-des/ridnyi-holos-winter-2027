@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="uk" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0B0E14">
+  <title>Зима 2027 — Рідний Голос</title>
+  <meta name="description" content="Єдиний сезонний каталог аніме-озвучення студії Рідний Голос: статуси, донати, описи та трейлери на одній сторінці.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="page-shell">
+    <header class="hero">
+      <div class="hero-main">
+        <div class="eyebrow">РІДНИЙ ГОЛОС &bull; СЕЗОННИЙ КАТАЛОГ</div>
+        <h1 class="hero-title">Зима 2027</h1>
+        <p class="hero-subtitle">
+          Усі тайтли сезону, живі статуси озвучення, статистика донатів та трейлери з трьох таблиць і презентації — в одному швидкому інтерфейсі.
+        </p>
+
+        <div class="hero-actions">
+          <button id="refreshBtn" type="button" class="btn btn-primary">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+              <polyline points="21 3 21 9 15 9" />
+            </svg>
+            <span>Оновити дані</span>
+          </button>
+
+          <a id="donateJarBtn" class="btn btn-gold hidden" href="#" target="_blank" rel="noopener noreferrer">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M12 21s-7-4.35-9.5-8.5A5.5 5.5 0 0 1 12 6.5a5.5 5.5 0 0 1 9.5 6C19 16.65 12 21 12 21z" />
+            </svg>
+            <span>Підтримати збір</span>
+          </a>
+
+          <div class="source-links" aria-label="Джерела Google Docs">
+            <a id="linkTitlesSheet" href="https://docs.google.com/spreadsheets/d/1-IRh5MTv8jQ6v5-dE0cGZx06ta8PJNzBSK_CHjKiefA/edit" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">Таблиця тайтлів</a>
+            <a id="linkDonationsSheet" href="https://docs.google.com/spreadsheets/d/1YWCgKuVtZW4cEboKxrtvvVS2ItVNtzLE0sbnAqcFJSw/edit" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">Таблиця донатів</a>
+            <a id="linkSlides" href="https://docs.google.com/presentation/d/15kYfzc8W0iajrgBfPBG7zcWXI-FpTMc46p9OVSNGOPk/edit" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">Презентація</a>
+          </div>
+        </div>
+
+        <div id="syncStatus" class="sync-pill" role="status" aria-live="polite">
+          <span class="sync-dot" aria-hidden="true"></span>
+          <span id="syncStatusText">Завантаження каталогу...</span>
+        </div>
+      </div>
+
+      <aside class="hero-kpis" aria-label="Статистика сезону">
+        <div class="kpi-card kpi-highlight">
+          <span class="kpi-label">Зібрано загалом</span>
+          <strong id="kpiTotal" class="kpi-value tabular-nums">—</strong>
+          <span class="kpi-hint">Прямі донати + вільна банка</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Вільна банка</span>
+          <strong id="kpiJar" class="kpi-value tabular-nums">—</strong>
+          <span class="kpi-hint">Доступно для розподілу</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">У роботі / Всього</span>
+          <strong id="kpiProgress" class="kpi-value tabular-nums">—</strong>
+          <span id="kpiProgressHint" class="kpi-hint">Озвучення та переклад</span>
+        </div>
+      </aside>
+    </header>
+
+    <section class="controls-bar" aria-label="Фільтри та пошук">
+      <div class="controls-top">
+        <div class="search-field">
+          <label class="sr-only" for="searchInput">Пошук тайтлу</label>
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="8" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+          <input id="searchInput" type="search" placeholder="Пошук за українською чи оригінальною назвою, описом..." autocomplete="off">
+        </div>
+
+        <div class="controls-selects">
+          <div class="select-wrap">
+            <label for="genreSelect" class="field-label">Жанр</label>
+            <select id="genreSelect">
+              <option value="all">Усі жанри</option>
+            </select>
+          </div>
+
+          <div class="select-wrap">
+            <label for="sortSelect" class="field-label">Сортування</label>
+            <select id="sortSelect">
+              <option value="donations">За донатами</option>
+              <option value="status">За статусом</option>
+              <option value="alpha">За алфавітом</option>
+              <option value="order">За порядком таблиці</option>
+            </select>
+          </div>
+
+          <div class="view-toggle" role="group" aria-label="Режим відображення">
+            <button id="viewGridBtn" type="button" class="toggle-btn is-active" aria-pressed="true">
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7" rx="1" />
+                <rect x="14" y="3" width="7" height="7" rx="1" />
+                <rect x="3" y="14" width="7" height="7" rx="1" />
+                <rect x="14" y="14" width="7" height="7" rx="1" />
+              </svg>
+              <span>Сітка</span>
+            </button>
+            <button id="viewTableBtn" type="button" class="toggle-btn" aria-pressed="false">
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <line x1="8" y1="6" x2="21" y2="6" />
+                <line x1="8" y1="12" x2="21" y2="12" />
+                <line x1="8" y1="18" x2="21" y2="18" />
+                <circle cx="4" cy="6" r="1" />
+                <circle cx="4" cy="12" r="1" />
+                <circle cx="4" cy="18" r="1" />
+              </svg>
+              <span>Таблиця</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls-bottom">
+        <div id="statusFilters" class="status-pills" role="group" aria-label="Фільтр за статусом"></div>
+        <p id="resultsMeta" class="results-meta tabular-nums">Показано: 0</p>
+      </div>
+    </section>
+
+    <main class="catalog-main">
+      <section id="catalogGrid" class="catalog-grid" aria-label="Каталог аніме"></section>
+
+      <section id="catalogTableWrap" class="catalog-table-wrap hidden" aria-label="Таблиця аніме">
+        <table class="catalog-table">
+          <thead>
+            <tr>
+              <th>Тайтл</th>
+              <th>Статус</th>
+              <th>Жанри</th>
+              <th class="num-col">Донати</th>
+              <th class="num-col">+Від банки</th>
+              <th class="num-col">Разом</th>
+              <th>Дії</th>
+            </tr>
+          </thead>
+          <tbody id="catalogTableBody"></tbody>
+        </table>
+      </section>
+
+      <div id="emptyState" class="empty-state hidden">
+        <h2>Нічого не знайдено</h2>
+        <p>Спробуйте змінити пошуковий запит або скинути фільтри статусу та жанру.</p>
+        <button id="resetFiltersBtn" type="button" class="btn btn-primary">Скинути фільтри</button>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <p>Рідний Голос &bull; Зима 2027. Дані синхронізуються напряму з Google Таблиць студії.</p>
+      <p id="donationNote" class="footer-note"></p>
+    </footer>
+  </div>
+
+  <dialog id="animeDialog" class="anime-dialog" closedby="any" aria-labelledby="dialogTitle">
+    <div class="dialog-inner">
+      <button id="dialogCloseBtn" type="button" class="dialog-close" aria-label="Закрити">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+      </button>
+
+      <div class="dialog-layout">
+        <div class="dialog-aside">
+          <div class="dialog-poster-frame">
+            <img id="dialogPoster" src="" alt="" width="300" height="450" decoding="async">
+          </div>
+
+          <div class="dialog-status-row">
+            <span id="dialogStatusBadge" class="status-badge"></span>
+          </div>
+
+          <div class="donation-breakdown">
+            <div class="donation-row">
+              <span>Прямі донати</span>
+              <strong id="dialogDirect" class="tabular-nums">0 грн</strong>
+            </div>
+            <div class="donation-row">
+              <span>+Від банки</span>
+              <strong id="dialogJar" class="tabular-nums">0 грн</strong>
+            </div>
+            <div class="donation-row donation-row-total">
+              <span>Загальна сума</span>
+              <strong id="dialogTotal" class="tabular-nums">0 грн</strong>
+            </div>
+          </div>
+
+          <a id="dialogMalLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-ghost dialog-mal-btn hidden">
+            <span>Відкрити на MyAnimeList</span>
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+              <polyline points="15 3 21 3 21 9" />
+              <line x1="10" y1="14" x2="21" y2="3" />
+            </svg>
+          </a>
+        </div>
+
+        <div class="dialog-content">
+          <h2 id="dialogTitle" class="dialog-title"></h2>
+          <p id="dialogOriginalTitle" class="dialog-original"></p>
+
+          <div id="dialogGenres" class="dialog-genres"></div>
+
+          <div class="dialog-synopsis-block">
+            <h3 class="section-label">Синопсис</h3>
+            <p id="dialogSynopsis" class="dialog-synopsis"></p>
+          </div>
+
+          <div id="dialogTrailerBlock" class="dialog-trailer-block hidden">
+            <h3 class="section-label">Трейлер</h3>
+            <div class="trailer-frame">
+              <iframe
+                id="dialogTrailerIframe"
+                title="Трейлер аніме"
+                src=""
+                loading="lazy"
+                allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+                allowfullscreen>
+              </iframe>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
